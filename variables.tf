@@ -28,5 +28,9 @@ variable "fabric_workspaces" {
       type = optional(string, "SystemAssigned") # System assigned is the only option for now. Defaults to SystemAssigned.
     }), null)
 
+    ###### Role Assignments
+
+    # This allows role assignments to be assigned as part of this module, since scope is already known.
+    role_assignments = optional(any, [])
   }))
 }

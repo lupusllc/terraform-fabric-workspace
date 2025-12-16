@@ -18,6 +18,10 @@ locals {
       display_name = settings.display_name
       index        = index # Added in case it's ever needed, since for_each/for loops don't have inherent indexes.
       identity     = settings.identity
+
+      ###### Role Assignments
+
+      role_assignments = settings.role_assignments
     }
   ]
 
@@ -29,5 +33,15 @@ locals {
       # Otherwise, use capacity_id, if provided, with display_name. Otherwise just use display_name.
       settings.capacity_id != null ? "${settings.capacity_id}>${settings.display_name}" : settings.display_name
     ) => settings
+  }
+
+  # Used to create unique id for for_each loops, as just using the name may not be unique.
+  role_assignments = {
+    for index, settings in local.fabric_workspaces_list :
+    # Use capacity_name, if provided, with display_name.
+    settings.capacity_name != null ? "${settings.capacity_name}>${settings.display_name}" : (
+      # Otherwise, use capacity_id, if provided, with display_name. Otherwise just use display_name.
+      settings.capacity_id != null ? "${settings.capacity_id}>${settings.display_name}" : settings.display_name
+    ) => settings.role_assignments if length(settings.role_assignments) > 0 # Filters out any empty role assignment lists.
   }
 }
